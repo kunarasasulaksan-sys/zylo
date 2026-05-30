@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "An item available for sale in the e-commerce store",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique product ID" },
+        "name": { "type": "string", "description": "English name of product" },
+        "nameTa": { "type": "string", "description": "Tamil name of product" },
+        "description": { "type": "string", "description": "English description" },
+        "descriptionTa": { "type": "string", "description": "Tamil description" },
+        "price": { "type": "number", "description": "Price in Rs." },
+        "category": { "type": "string", "description": "Category (dresses, beauty, organic)" },
+        "subcategory": { "type": "string", "description": "Subcategory for dresses (male, female, baby) or null" },
+        "sizes": { "type": "array", "description": "Available clothing sizes" },
+        "colors": { "type": "array", "description": "List of color hex codes or names with mapped base64 images" },
+        "images": { "type": "object", "description": "Map of color variant name to Base64 image string" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "nameTa", "price", "category", "images"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A customer order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "altPhone": { "type": "string" },
+        "email": { "type": "string" },
+        "district": { "type": "string" },
+        "address": { "type": "string" },
+        "landmark": { "type": "string" },
+        "customNote": { "type": "string" },
+        "items": { "type": "array", "description": "Order items list" },
+        "giftBox": { "type": "object", "description": "Custom combo gift box configuration if any" },
+        "deliveryCharges": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Shipped", "Delivered", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerName", "phoneNumber", "district", "address", "items", "deliveryCharges", "totalAmount", "status", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Product or store review submitted by customer",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "customerName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "customerName", "rating", "comment", "createdAt"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "System-wide settings edited by admin",
+      "type": "object",
+      "properties": {
+        "aboutUs": { "type": "string" },
+        "aboutUsTa": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "contactWhatsApp": { "type": "string" },
+        "address": { "type": "string" },
+        "baseDeliveryCharge": { "type": "number" }
+      }
+    },
+    "DynamicCategory": {
+      "title": "DynamicCategory",
+      "description": "A customized product tab category managed in the admin item category room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique URL slug or keyword for the category" },
+        "nameEn": { "type": "string", "description": "Category name in English" },
+        "nameTa": { "type": "string", "description": "Category name in Tamil" },
+        "icon": { "type": "string", "description": "Single display emoji representing the category" }
+      },
+      "required": ["id", "nameEn", "nameTa", "icon"]
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": "Product",
+      "description": "List of products managed by admin"
+    },
+    "orders": {
+      "schema": "Order",
+      "description": "List of customer orders"
+    },
+    "reviews": {
+      "schema": "Review",
+      "description": "List of product and store reviews"
+    },
+    "settings": {
+      "schema": "Settings",
+      "description": "Store meta configuration and contact info"
+    },
+    "categories": {
+      "schema": "DynamicCategory",
+      "description": "Dynamic categories managed in the Item Category Room"
+    }
+  }
+}

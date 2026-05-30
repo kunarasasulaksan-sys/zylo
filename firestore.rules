@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Admin helper
+    function isAdmin() {
+      return request.auth != null && (
+        (request.auth.token.email == 'kunarasasulaksan@gmail.com' ||
+         request.auth.token.email == 'agencyhimalayan18@gmail.com') &&
+        request.auth.token.email_verified == true
+      );
+    }
+
+    // Product collection validation and rules
+    function isValidProduct(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.nameTa is string && data.nameTa.size() <= 200 &&
+             data.price is number && data.price >= 0 &&
+             data.category is string && data.category.size() <= 100;
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Settings collection
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Custom categories collection validation and rules
+    function isValidCategory(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.nameEn is string && data.nameEn.size() <= 150 &&
+             data.nameTa is string && data.nameTa.size() <= 150 &&
+             data.icon is string && data.icon.size() <= 10;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCategory(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Orders collection - anyone can create (for guest checkout), read is allowed if admin or matches email/phone
+    function isValidOrder(data) {
+      return data.id is string &&
+             data.customerName is string && data.customerName.size() <= 200 &&
+             data.phoneNumber is string && data.phoneNumber.size() <= 50 &&
+             data.district is string && data.district.size() <= 100 &&
+             data.address is string && data.address.size() <= 1000 &&
+             data.deliveryCharges is number &&
+             data.totalAmount is number &&
+             data.status is string;
+    }
+
+    match /orders/{orderId} {
+      allow create: if isValidOrder(request.resource.data);
+      allow read: if isAdmin() || (
+        request.auth != null && 
+        resource != null && 
+        'email' in resource.data && 
+        resource.data.email == request.auth.token.email
+      );
+      allow update: if isAdmin() || (
+        request.auth != null && 
+        resource != null &&
+        'email' in resource.data && 
+        resource.data.email == request.auth.token.email &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status == 'Cancelled'
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Reviews collection - authenticated users can create, anyone can read, admin edits/deletes
+    function isValidReview(data) {
+      return data.id is string &&
+             data.customerName is string && data.customerName.size() <= 200 &&
+             data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() <= 1000;
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isValidReview(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+  }
+}

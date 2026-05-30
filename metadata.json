@@ -1,0 +1,8 @@
+{
+  "name": "ZYLO",
+  "description": "An ultra-advanced bilingual (Tamil & English) e-commerce platform featuring an interactive 3D combo gift box customizer, live WhatsApp routing, and an admin management panel synchronized with cloud memory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
